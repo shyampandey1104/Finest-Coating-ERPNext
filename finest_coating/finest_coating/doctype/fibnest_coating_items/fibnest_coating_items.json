@@ -1,0 +1,84 @@
+{
+    "actions": [],
+    "allow_rename": 1,
+    "creation": "2026-02-08 14:00:00.000000",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "item_name",
+        "item_description",
+        "column_break_1",
+        "item_image",
+        "link_to_item",
+        "column_break_2",
+        "link_to_customer",
+        "price",
+        "display_order"
+    ],
+    "fields": [
+        {
+            "fieldname": "item_name",
+            "fieldtype": "Data",
+            "label": "Item Name",
+            "in_list_view": 1,
+            "reqd": 1
+        },
+        {
+            "fieldname": "item_description",
+            "fieldtype": "Small Text",
+            "label": "Item Description",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "item_image",
+            "fieldtype": "Attach Image",
+            "label": "Item Image"
+        },
+        {
+            "fieldname": "link_to_item",
+            "fieldtype": "Link",
+            "label": "Link to Item",
+            "options": "Item"
+        },
+        {
+            "fieldname": "column_break_2",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "link_to_customer",
+            "fieldtype": "Link",
+            "label": "Link to Customer",
+            "options": "Customer"
+        },
+        {
+            "fieldname": "price",
+            "fieldtype": "Currency",
+            "label": "Price",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "display_order",
+            "fieldtype": "Int",
+            "label": "Display Order",
+            "in_list_view": 1,
+            "default": "0"
+        }
+    ],
+    "index_pages": [],
+    "istable": 1,
+    "links": [],
+    "modified": "2026-02-08 14:00:00.000000",
+    "modified_by": "Administrator",
+    "module": "Finest Coating",
+    "name": "Fibnest Coating Items",
+    "owner": "Administrator",
+    "permissions": [],
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
+}

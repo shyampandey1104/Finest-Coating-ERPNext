@@ -1,7 +1,23 @@
-.DS_Store
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Frappe
 *.pyc
-*.egg-info
 *.swp
-tags
-node_modules
-__pycache__
+*.log
+node_modules/
+.DS_Store
+*.compiled
+
+# Local development
+.vscode/
+.idea/
+*.sqlite

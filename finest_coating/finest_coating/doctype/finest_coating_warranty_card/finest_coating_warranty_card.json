@@ -1,0 +1,59 @@
+{
+    "actions": [],
+    "allow_rename": 1,
+    "creation": "2026-02-12 14:00:00.000000",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "icon",
+        "title",
+        "column_break_1",
+        "description",
+        "items"
+    ],
+    "fields": [
+        {
+            "fieldname": "icon",
+            "fieldtype": "Data",
+            "label": "Icon (Emoji)",
+            "in_list_view": 1,
+            "description": "e.g. \ud83d\udee1\ufe0f or \u2705"
+        },
+        {
+            "fieldname": "title",
+            "fieldtype": "Data",
+            "label": "Title",
+            "in_list_view": 1,
+            "reqd": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "description",
+            "fieldtype": "Small Text",
+            "label": "Description",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "items",
+            "fieldtype": "Small Text",
+            "label": "List Items (one per line)",
+            "description": "Enter each warranty point on a new line"
+        }
+    ],
+    "index_pages": [],
+    "istable": 1,
+    "links": [],
+    "modified": "2026-02-12 14:00:00.000000",
+    "modified_by": "Administrator",
+    "module": "Finest Coating",
+    "name": "Finest Coating Warranty Card",
+    "owner": "Administrator",
+    "permissions": [],
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
+}

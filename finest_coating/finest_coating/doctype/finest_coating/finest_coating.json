@@ -1,0 +1,456 @@
+{
+    "actions": [],
+    "allow_rename": 1,
+    "creation": "2026-02-08 13:35:00",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "field_order": [
+        "hero_section",
+        "top_bar_tagline",
+        "hero_title",
+        "hero_subtitle",
+        "column_break_h1",
+        "hero_image",
+        "hero_video_link",
+        "stats_section",
+        "experience_years",
+        "column_break_s1",
+        "happy_customers",
+        "column_break_s2",
+        "avg_rating",
+        "section_break_0x8d",
+        "services_section",
+        "services_title",
+        "services_subtitle",
+        "services",
+        "about_section",
+        "about_title",
+        "about_subtitle",
+        "about_description",
+        "column_break_a1",
+        "about_image_main",
+        "about_image_small",
+        "benefits_section",
+        "benefits_title",
+        "benefits_subtitle",
+        "benefits_description",
+        "benefits",
+        "column_break_b1",
+        "benefit_image_1",
+        "benefit_image_2",
+        "process_section",
+        "process_title",
+        "process_subtitle",
+        "process_steps",
+        "gallery_section",
+        "gallery_title",
+        "gallery_subtitle",
+        "gallery_images",
+        "industries_section",
+        "industries_title",
+        "industries_subtitle",
+        "industries",
+        "feedback_section",
+        "testimonials_title",
+        "testimonials_subtitle",
+        "testimonials",
+        "faq_section",
+        "faq_title",
+        "faq_subtitle",
+        "faqs",
+        "column_break_faq1",
+        "faq_image_1",
+        "faq_image_2",
+        "warranty_section",
+        "warranty_title",
+        "warranty_subtitle",
+        "warranty_cards",
+        "warranty_images_section",
+        "warranty_images",
+        "care_tips_section",
+        "care_tips",
+        "contact_section",
+        "contact_email",
+        "contact_phone",
+        "column_break_c1",
+        "contact_address",
+        "whatsapp_number"
+    ],
+    "fields": [
+        {
+            "fieldname": "hero_section",
+            "fieldtype": "Section Break",
+            "label": "Hero Section"
+        },
+        {
+            "fieldname": "top_bar_tagline",
+            "fieldtype": "Data",
+            "label": "Top Bar Tagline"
+        },
+        {
+            "fieldname": "hero_title",
+            "fieldtype": "Data",
+            "label": "Hero Title"
+        },
+        {
+            "fieldname": "hero_subtitle",
+            "fieldtype": "Small Text",
+            "label": "Hero Subtitle"
+        },
+        {
+            "fieldname": "column_break_h1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "hero_image",
+            "fieldtype": "Attach Image",
+            "label": "Hero Image"
+        },
+        {
+            "fieldname": "hero_video_link",
+            "fieldtype": "Data",
+            "label": "Hero Video Link"
+        },
+        {
+            "fieldname": "stats_section",
+            "fieldtype": "Section Break",
+            "label": "Statistics"
+        },
+        {
+            "fieldname": "experience_years",
+            "fieldtype": "Data",
+            "label": "Experience Years (e.g. 19+)"
+        },
+        {
+            "fieldname": "column_break_s1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "happy_customers",
+            "fieldtype": "Data",
+            "label": "Happy Customers (e.g. 5000+)"
+        },
+        {
+            "fieldname": "column_break_s2",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "avg_rating",
+            "fieldtype": "Data",
+            "label": "Average Rating (e.g. 4.9)"
+        },
+        {
+            "fieldname": "about_section",
+            "fieldtype": "Section Break",
+            "label": "About Section"
+        },
+        {
+            "fieldname": "about_title",
+            "fieldtype": "Data",
+            "label": "About Title"
+        },
+        {
+            "fieldname": "about_subtitle",
+            "fieldtype": "Data",
+            "label": "About Subtitle"
+        },
+        {
+            "fieldname": "about_description",
+            "fieldtype": "Text Editor",
+            "label": "About Description"
+        },
+        {
+            "fieldname": "column_break_a1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "about_image_main",
+            "fieldtype": "Attach Image",
+            "label": "About Main Image"
+        },
+        {
+            "fieldname": "about_image_small",
+            "fieldtype": "Attach Image",
+            "label": "About Small Image"
+        },
+        {
+            "fieldname": "services_section",
+            "fieldtype": "Section Break",
+            "label": "Services Section"
+        },
+        {
+            "fieldname": "services_title",
+            "fieldtype": "Data",
+            "label": "Services Section Title"
+        },
+        {
+            "fieldname": "services_subtitle",
+            "fieldtype": "Data",
+            "label": "Services Section Subtitle"
+        },
+        {
+            "fieldname": "services",
+            "fieldtype": "Table",
+            "label": "Services",
+            "options": "Finest Coating Service"
+        },
+        {
+            "fieldname": "benefits_section",
+            "fieldtype": "Section Break",
+            "label": "Benefits Section"
+        },
+        {
+            "fieldname": "benefits_title",
+            "fieldtype": "Data",
+            "label": "Benefits Title"
+        },
+        {
+            "fieldname": "benefits_subtitle",
+            "fieldtype": "Data",
+            "label": "Benefits Subtitle"
+        },
+        {
+            "fieldname": "benefits_description",
+            "fieldtype": "Text Editor",
+            "label": "Benefits Description"
+        },
+        {
+            "fieldname": "benefits",
+            "fieldtype": "Table",
+            "label": "Benefits",
+            "options": "Finest Coating Benefit"
+        },
+        {
+            "fieldname": "column_break_b1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "benefit_image_1",
+            "fieldtype": "Attach Image",
+            "label": "Benefit Image 1"
+        },
+        {
+            "fieldname": "benefit_image_2",
+            "fieldtype": "Attach Image",
+            "label": "Benefit Image 2"
+        },
+        {
+            "fieldname": "process_section",
+            "fieldtype": "Section Break",
+            "label": "Process Section"
+        },
+        {
+            "fieldname": "process_title",
+            "fieldtype": "Data",
+            "label": "Process Section Title"
+        },
+        {
+            "fieldname": "process_subtitle",
+            "fieldtype": "Data",
+            "label": "Process Section Subtitle"
+        },
+        {
+            "fieldname": "process_steps",
+            "fieldtype": "Table",
+            "label": "Process Steps",
+            "options": "Finest Coating Process Step"
+        },
+        {
+            "fieldname": "gallery_section",
+            "fieldtype": "Section Break",
+            "label": "Gallery Section"
+        },
+        {
+            "fieldname": "gallery_title",
+            "fieldtype": "Data",
+            "label": "Gallery Section Title"
+        },
+        {
+            "fieldname": "gallery_subtitle",
+            "fieldtype": "Data",
+            "label": "Gallery Section Subtitle"
+        },
+        {
+            "fieldname": "gallery_images",
+            "fieldtype": "Table",
+            "label": "Gallery Images",
+            "options": "Finest Coating Gallery Image"
+        },
+        {
+            "fieldname": "industries_section",
+            "fieldtype": "Section Break",
+            "label": "Industries Section"
+        },
+        {
+            "fieldname": "industries_title",
+            "fieldtype": "Data",
+            "label": "Industries Section Title"
+        },
+        {
+            "fieldname": "industries_subtitle",
+            "fieldtype": "Data",
+            "label": "Industries Section Subtitle"
+        },
+        {
+            "fieldname": "industries",
+            "fieldtype": "Table",
+            "label": "Industries",
+            "options": "Finest Coating Industry"
+        },
+        {
+            "fieldname": "feedback_section",
+            "fieldtype": "Section Break",
+            "label": "Customer Feedback"
+        },
+        {
+            "fieldname": "testimonials_title",
+            "fieldtype": "Data",
+            "label": "Testimonials Section Title"
+        },
+        {
+            "fieldname": "testimonials_subtitle",
+            "fieldtype": "Data",
+            "label": "Testimonials Section Subtitle"
+        },
+        {
+            "fieldname": "testimonials",
+            "fieldtype": "Table",
+            "label": "Testimonials",
+            "options": "Finest Coating Testimonial"
+        },
+        {
+            "fieldname": "faq_section",
+            "fieldtype": "Section Break",
+            "label": "FAQ Section"
+        },
+        {
+            "fieldname": "faq_title",
+            "fieldtype": "Data",
+            "label": "FAQ Section Title"
+        },
+        {
+            "fieldname": "faq_subtitle",
+            "fieldtype": "Data",
+            "label": "FAQ Section Subtitle"
+        },
+        {
+            "fieldname": "faqs",
+            "fieldtype": "Table",
+            "label": "FAQs",
+            "options": "Finest Coating FAQ"
+        },
+        {
+            "fieldname": "column_break_faq1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "faq_image_1",
+            "fieldtype": "Attach Image",
+            "label": "FAQ Image 1"
+        },
+        {
+            "fieldname": "faq_image_2",
+            "fieldtype": "Attach Image",
+            "label": "FAQ Image 2"
+        },
+        {
+            "fieldname": "warranty_section",
+            "fieldtype": "Section Break",
+            "label": "Warranty & Care"
+        },
+        {
+            "fieldname": "warranty_title",
+            "fieldtype": "Data",
+            "label": "Warranty Section Title"
+        },
+        {
+            "fieldname": "warranty_subtitle",
+            "fieldtype": "Data",
+            "label": "Warranty Section Subtitle"
+        },
+        {
+            "fieldname": "warranty_cards",
+            "fieldtype": "Table",
+            "label": "Warranty Cards",
+            "options": "Finest Coating Warranty Card"
+        },
+        {
+            "fieldname": "warranty_images_section",
+            "fieldtype": "Section Break",
+            "label": "Warranty Images"
+        },
+        {
+            "fieldname": "warranty_images",
+            "fieldtype": "Table",
+            "label": "Warranty Images",
+            "options": "Finest Coating Warranty Image"
+        },
+        {
+            "fieldname": "care_tips_section",
+            "fieldtype": "Section Break",
+            "label": "Care Tips"
+        },
+        {
+            "fieldname": "care_tips",
+            "fieldtype": "Table",
+            "label": "Care Tips",
+            "options": "Finest Coating Care Tip"
+        },
+        {
+            "fieldname": "contact_section",
+            "fieldtype": "Section Break",
+            "label": "Contact Info"
+        },
+        {
+            "fieldname": "contact_email",
+            "fieldtype": "Data",
+            "label": "Contact Email"
+        },
+        {
+            "fieldname": "contact_phone",
+            "fieldtype": "Data",
+            "label": "Contact Phone"
+        },
+        {
+            "fieldname": "column_break_c1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "contact_address",
+            "fieldtype": "Small Text",
+            "label": "Contact Address"
+        },
+        {
+            "fieldname": "whatsapp_number",
+            "fieldtype": "Data",
+            "label": "WhatsApp Number"
+        },
+        {
+            "fieldname": "section_break_0x8d",
+            "fieldtype": "Section Break"
+        }
+    ],
+    "issingle": 1,
+    "links": [],
+    "modified": "2026-02-12 18:02:49.021191",
+    "modified_by": "Administrator",
+    "module": "Finest Coating",
+    "name": "Finest Coating",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "print": 1,
+            "read": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "row_format": "Dynamic",
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
+}

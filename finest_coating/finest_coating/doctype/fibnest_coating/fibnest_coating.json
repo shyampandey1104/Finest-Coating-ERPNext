@@ -1,0 +1,167 @@
+{
+    "actions": [],
+    "allow_rename": 1,
+    "autoname": "field:title",
+    "creation": "2026-02-08 14:00:00.000000",
+    "doctype": "DocType",
+    "engine": "InnoDB",
+    "field_order": [
+        "title",
+        "category",
+        "status",
+        "column_break_1",
+        "description",
+        "full_description",
+        "display_order",
+        "hero_section",
+        "hero_tagline",
+        "hero_badge_text",
+        "hero_badge_label",
+        "section_break_image",
+        "main_image",
+        "stats_section",
+        "stats",
+        "process_section",
+        "process_steps",
+        "items_section",
+        "coating_items"
+    ],
+    "fields": [
+        {
+            "fieldname": "title",
+            "fieldtype": "Data",
+            "label": "Title",
+            "reqd": 1,
+            "unique": 1,
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "category",
+            "fieldtype": "Select",
+            "label": "Category",
+            "options": "Hotels & Resorts\nIndustrial\nHealthcare\nResidential\nInstitutional",
+            "default": "Hotels & Resorts",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "status",
+            "fieldtype": "Select",
+            "label": "Status",
+            "options": "\nActive\nInactive",
+            "default": "Active",
+            "in_list_view": 1,
+            "in_standard_filter": 1
+        },
+        {
+            "fieldname": "column_break_1",
+            "fieldtype": "Column Break"
+        },
+        {
+            "fieldname": "description",
+            "fieldtype": "Small Text",
+            "label": "Short Description (for card)"
+        },
+        {
+            "fieldname": "full_description",
+            "fieldtype": "Text Editor",
+            "label": "Full Description (for detail view)"
+        },
+        {
+            "fieldname": "display_order",
+            "fieldtype": "Int",
+            "label": "Display Order",
+            "default": "0",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "hero_section",
+            "fieldtype": "Section Break",
+            "label": "Detail Hero Section"
+        },
+        {
+            "fieldname": "hero_tagline",
+            "fieldtype": "Data",
+            "label": "Hero Tagline"
+        },
+        {
+            "fieldname": "hero_badge_text",
+            "fieldtype": "Data",
+            "label": "Hero Badge Text (e.g. 75-90%)"
+        },
+        {
+            "fieldname": "hero_badge_label",
+            "fieldtype": "Data",
+            "label": "Hero Badge Label (e.g. Cost Savings)"
+        },
+        {
+            "fieldname": "section_break_image",
+            "fieldtype": "Section Break",
+            "label": "Main Image"
+        },
+        {
+            "fieldname": "main_image",
+            "fieldtype": "Attach Image",
+            "label": "Main Image"
+        },
+        {
+            "fieldname": "stats_section",
+            "fieldtype": "Section Break",
+            "label": "Statistics"
+        },
+        {
+            "fieldname": "stats",
+            "fieldtype": "Table",
+            "label": "Statistics",
+            "options": "Finest Coating Stat"
+        },
+        {
+            "fieldname": "process_section",
+            "fieldtype": "Section Break",
+            "label": "Process Section"
+        },
+        {
+            "fieldname": "process_steps",
+            "fieldtype": "Table",
+            "label": "Process Steps",
+            "options": "Finest Coating Process Step"
+        },
+        {
+            "fieldname": "items_section",
+            "fieldtype": "Section Break",
+            "label": "Coating Items (What We Refinish)"
+        },
+        {
+            "fieldname": "coating_items",
+            "fieldtype": "Table",
+            "label": "Coating Items",
+            "options": "Fibnest Coating Items"
+        }
+    ],
+    "index_pages": [],
+    "issingle": 0,
+    "links": [],
+    "modified": "2026-02-12 19:25:00.000000",
+    "modified_by": "Administrator",
+    "module": "Finest Coating",
+    "name": "Fibnest Coating",
+    "naming_rule": "By fieldname",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "delete": 1,
+            "email": 1,
+            "export": 1,
+            "print": 1,
+            "read": 1,
+            "report": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "sort_field": "display_order",
+    "sort_order": "ASC",
+    "states": [],
+    "track_changes": 1
+}

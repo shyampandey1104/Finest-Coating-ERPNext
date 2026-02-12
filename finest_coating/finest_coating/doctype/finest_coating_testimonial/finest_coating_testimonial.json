@@ -1,0 +1,59 @@
+{
+    "actions": [],
+    "allow_rename": 1,
+    "creation": "2026-02-08 13:25:00.000000",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "name1",
+        "location",
+        "rating",
+        "avatar",
+        "content"
+    ],
+    "fields": [
+        {
+            "fieldname": "name1",
+            "fieldtype": "Data",
+            "label": "Name",
+            "in_list_view": 1,
+            "reqd": 1
+        },
+        {
+            "fieldname": "location",
+            "fieldtype": "Data",
+            "label": "Location",
+            "in_list_view": 1
+        },
+        {
+            "fieldname": "rating",
+            "fieldtype": "Int",
+            "label": "Rating",
+            "default": "5"
+        },
+        {
+            "fieldname": "avatar",
+            "fieldtype": "Attach Image",
+            "label": "Avatar"
+        },
+        {
+            "fieldname": "content",
+            "fieldtype": "Text",
+            "label": "Content",
+            "reqd": 1
+        }
+    ],
+    "index_pages": [],
+    "istable": 1,
+    "links": [],
+    "modified": "2026-02-08 13:25:00.000000",
+    "modified_by": "Administrator",
+    "module": "Finest Coating",
+    "name": "Finest Coating Testimonial",
+    "owner": "Administrator",
+    "permissions": [],
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
+}
