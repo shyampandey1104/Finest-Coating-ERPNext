@@ -14,48 +14,69 @@ def get_public_file_url(file_path):
     if not file_path:
         return None
 
-    # Already a full external URL (cloudinary etc)
-    if file_path.startswith("http://") or file_path.startswith("https://"):
+    # If it's a full URL to our own site, strip the domain to process it as a local path
+    base_url = frappe.utils.get_url()
+    if file_path.startswith(base_url):
+        file_path = file_path.replace(base_url, "")
+    
+    # Also check for common variations of the domain
+    for domain in ["https://finestcoating.com", "http://finestcoating.com", "https://finest-coating.com", "http://finest-coating.com"]:
+        if file_path.startswith(domain):
+            file_path = file_path.replace(domain, "")
+
+    # If it's an external URL (not ours), return it as is
+    if file_path.startswith("http"):
         return file_path
 
-    # If it's a private file, make it public
+    # Handle URL encoding (e.g. %20 for spaces)
+    from urllib.parse import unquote
+    file_path = unquote(file_path)
+
+    # If it's a private file, try to make it public
     if "/private/files/" in file_path:
         file_name = file_path.split("/private/files/")[-1]
-        # Try to find and update File doc
-        file_docs = frappe.get_all("File",
-            filters={"file_url": file_path},
-            fields=["name"],
-            limit=1
-        )
-        if not file_docs:
-            file_docs = frappe.get_all("File",
-                filters={"file_name": file_name},
-                fields=["name"],
-                limit=1
-            )
-        if file_docs:
-            try:
-                file_doc = frappe.get_doc("File", file_docs[0].name)
-                if file_doc.is_private:
-                    file_doc.is_private = 0
-                    file_doc.save(ignore_permissions=True)
-                    frappe.db.commit()
-                file_path = file_doc.file_url
-            except Exception:
-                pass
-        else:
-            # No File doc found - physically copy file to public
-            try:
-                private_path = frappe.get_site_path("private", "files", file_name)
-                public_path = frappe.get_site_path("public", "files", file_name)
-                if os.path.exists(private_path) and not os.path.exists(public_path):
-                    import shutil
-                    shutil.copy2(private_path, public_path)
-                file_path = "/files/" + file_name
-            except Exception:
-                pass
+        public_path = frappe.get_site_path("public", "files", file_name)
+        
+        if os.path.exists(public_path):
+            file_path = "/files/" + file_name
 
-    return frappe.utils.get_url(file_path)
+        # If not in public, try to find the record and move it
+        else:
+            file_record = frappe.db.get_value("File", {"file_url": file_path}, ["name", "is_private"], as_dict=True)
+            if not file_record:
+                file_record = frappe.db.get_value("File", {"file_name": file_name}, ["name", "is_private"], as_dict=True)
+                
+            if file_record:
+                try:
+                    # Direct DB updates are safer than fdoc.save() for this specific case
+                    frappe.db.set_value("File", file_record.name, "is_private", 0)
+                    new_public_url = "/files/" + file_name
+                    frappe.db.set_value("File", file_record.name, "file_url", new_public_url)
+                    frappe.db.commit()
+                    
+                    # Physical move
+                    private_path = frappe.get_site_path("private", "files", file_name)
+                    if os.path.exists(private_path):
+                        import shutil
+                        shutil.copy2(private_path, public_path)
+                    
+                    file_path = new_public_url
+                except Exception:
+                    pass
+            else:
+                # Physical fallback if no DB record
+                private_path = frappe.get_site_path("private", "files", file_name)
+                if os.path.exists(private_path):
+                    import shutil
+                    if not os.path.exists(public_path):
+                        shutil.copy2(private_path, public_path)
+                    file_path = "/files/" + file_name
+
+    # Prepend site URL if it's a local relative path starting with /
+    if file_path.startswith("/") and not file_path.startswith("http"):
+        return frappe.utils.get_url() + file_path
+        
+    return file_path
 
 # Cloudinary Configuration
 CLOUDINARY_CONFIG = {
@@ -251,140 +272,7 @@ def sync_images():
     return {"success": True, "totalSynced": total_synced}
 
 
-# ============================================================
-# Fibnest Coating API Endpoints
-# ============================================================
 
-@frappe.whitelist(allow_guest=True)
-def get_coatings_list():
-    """
-    API 1: Fetch all active Fibnest Coating records sorted by display_order.
-    Endpoint: /api/method/finest_coating.api.get_coatings_list
-    Returns title, description, main_image, and child table items with image urls.
-    """
-    try:
-        coatings = frappe.get_all(
-            "Fibnest Coating",
-            filters={"status": "Active"},
-            fields=[
-                "name", "title", "description", "full_description", "main_image", "status", "display_order",
-                "hero_tagline", "hero_badge_text", "hero_badge_label", "category"
-            ],
-            order_by="display_order asc"
-        )
-
-        for coating in coatings:
-            # Get child table items sorted by display_order
-            coating["coating_items"] = frappe.get_all(
-                "Fibnest Coating Items",
-                filters={"parent": coating["name"], "parenttype": "Fibnest Coating"},
-                fields=[
-                    "item_name", "item_description", "item_image",
-                    "link_to_item", "link_to_customer", "price", "display_order"
-                ],
-                order_by="display_order asc"
-            )
-
-            # Get Statistics
-            coating["stats"] = frappe.get_all(
-                "Finest Coating Stat",
-                filters={"parent": coating["name"], "parenttype": "Fibnest Coating"},
-                fields=["label", "value"],
-                order_by="idx asc"
-            )
-
-            # Get Process Steps
-            coating["process_steps"] = frappe.get_all(
-                "Finest Coating Process Step",
-                filters={"parent": coating["name"], "parenttype": "Fibnest Coating"},
-                fields=["step_number", "title", "image", "description"],
-                order_by="step_number asc"
-            )
-
-            # Resolve full image URLs
-            if coating.get("main_image"):
-                coating["main_image"] = get_public_file_url(coating["main_image"])
-
-            for item in coating["coating_items"]:
-                if item.get("item_image"):
-                    item["item_image"] = get_public_file_url(item["item_image"])
-
-            for step in coating["process_steps"]:
-                if step.get("image"):
-                    step["image"] = get_public_file_url(step["image"])
-
-        return {"success": True, "data": coatings}
-
-    except Exception as e:
-        frappe.log_error(f"get_coatings_list Error: {str(e)}")
-        return {"success": False, "error": str(e)}
-
-
-@frappe.whitelist(allow_guest=True)
-def get_coating_detail(name=None):
-    """
-    API 2: Fetch single Fibnest Coating record by name.
-    Endpoint: /api/method/finest_coating.api.get_coating_detail?name=DOCNAME
-    Returns full record with child items.
-    """
-    if not name:
-        frappe.throw(_("Name parameter is required"))
-
-    try:
-        if not frappe.db.exists("Fibnest Coating", name):
-            return {"success": False, "error": "Record not found"}
-
-        doc = frappe.get_doc("Fibnest Coating", name)
-
-        data = {
-            "name": doc.name,
-            "title": doc.title,
-            "description": doc.description,
-            "full_description": doc.full_description,
-            "main_image": get_public_file_url(doc.main_image),
-            "status": doc.status,
-            "display_order": doc.display_order,
-            "hero_tagline": doc.hero_tagline,
-            "hero_badge_text": doc.hero_badge_text,
-            "hero_badge_label": doc.hero_badge_label,
-            "coating_items": [],
-            "stats": [],
-            "process_steps": []
-        }
-
-        # Stats
-        for stat in doc.stats:
-            data["stats"].append({
-                "label": stat.label,
-                "value": stat.value
-            })
-
-        # Process Steps
-        for step in sorted(doc.process_steps, key=lambda x: x.step_number or 0):
-            data["process_steps"].append({
-                "step_number": step.step_number,
-                "title": step.title,
-                "image": get_public_file_url(step.image),
-                "description": step.description
-            })
-
-        # Coating Items
-        for item in sorted(doc.coating_items, key=lambda x: x.display_order or 0):
-            data["coating_items"].append({
-                "item_name": item.item_name,
-                "item_description": item.item_description,
-                "item_image": get_public_file_url(item.item_image),
-                "link_to_item": item.link_to_item,
-                "link_to_customer": item.link_to_customer,
-                "price": item.price,
-                "display_order": item.display_order
-            })
-
-        return {"success": True, "data": data}
-
-    except Exception as e:
-        frappe.log_error(f"get_coating_detail Error: {str(e)}")
-        return {"success": False, "error": str(e)}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -466,6 +354,8 @@ def get_website_settings():
             "benefits": [],
             "process_steps": [],
             "gallery_images": [],
+            "before_images": [],
+            "after_images": [],
             "industries": [],
             "testimonials": [],
             "faqs": [],
@@ -474,90 +364,183 @@ def get_website_settings():
             "care_tips": []
         }
 
-        # Services
-        for s in doc.services:
-            data["services"].append({
-                "title": s.title,
-                "image": get_public_file_url(s.image),
-                "description": s.description
-            })
+        # Services - fetch from Finest Coating child table
+        try:
+            services_list = frappe.get_all(
+                "Finest Coating Service",
+                filters={"parent": "Finest Coating"},
+                fields=["name", "title", "image", "description"],
+                order_by="idx",
+                ignore_permissions=True
+            )
+            for s in services_list:
+                stitle = s.get('title') or ''
+                if not stitle:
+                    continue
+                data["services"].append({
+                    "name": stitle,
+                    "title": stitle,
+                    "category": '',
+                    "image": get_public_file_url(s.get('image')) if s.get('image') else None,
+                    "description": s.get('description') or '',
+                    "full_description": '',
+                    "hero_tagline": '',
+                    "hero_badge_text": '',
+                    "hero_badge_label": '',
+                    "stats": [],
+                    "coating_items": [],
+                    "process_steps": [],
+                    "gallery_images": [],
+                })
+        except Exception as e:
+            frappe.log_error(f"Services Fetch Error: {str(e)}")
 
         # Benefits
-        for b in doc.benefits:
-            data["benefits"].append({
-                "icon": b.icon,
-                "title": b.title,
-                "description": b.description
-            })
+        try:
+            benefits = frappe.get_all("Finest Coating Benefit", filters={"parent": "Finest Coating"}, fields=["icon", "title", "description"], order_by="idx", ignore_permissions=True)
+            for b in benefits:
+                try:
+                    data["benefits"].append({
+                        "icon": b.get('icon'),
+                        "title": b.get('title'),
+                        "description": b.get('description')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Process Steps
-        for p in sorted(doc.process_steps, key=lambda x: x.step_number or 0):
-            data["process_steps"].append({
-                "step_number": p.step_number,
-                "title": p.title,
-                "image": get_public_file_url(p.image),
-                "description": p.description
-            })
+        try:
+            steps = frappe.get_all("Finest Coating Process Step", filters={"parent": "Finest Coating"}, fields=["step_number", "title", "image", "description"], order_by="step_number", ignore_permissions=True)
+            for p in steps:
+                try:
+                    data["process_steps"].append({
+                        "step_number": p.get('step_number'),
+                        "title": p.get('title'),
+                        "image": get_public_file_url(p.get('image')) if p.get('image') else None,
+                        "description": p.get('description')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Gallery Images
-        for g in doc.gallery_images:
-            data["gallery_images"].append({
-                "image": get_public_file_url(g.image),
-                "category": g.category
-            })
+        try:
+            gallery = frappe.get_all("Finest Coating Gallery Image", filters={"parent": "Finest Coating"}, fields=["image", "category"], order_by="idx", ignore_permissions=True)
+            for g in gallery:
+                try:
+                    data["gallery_images"].append({
+                        "image": get_public_file_url(g.get('image')) if g.get('image') else None,
+                        "category": g.get('category')
+                    })
+                except Exception: continue
+        except Exception: pass
+
+        # Before Images
+        try:
+            before = frappe.get_all("Finest Coating Before Image", filters={"parent": "Finest Coating"}, fields=["image", "caption"], order_by="idx", ignore_permissions=True)
+            for b in before:
+                try:
+                    data["before_images"].append({
+                        "image": get_public_file_url(b.get('image')) if b.get('image') else None,
+                        "caption": b.get('caption') or ""
+                    })
+                except Exception: continue
+        except Exception: pass
+
+        # After Images
+        try:
+            after = frappe.get_all("Finest Coating After Image", filters={"parent": "Finest Coating"}, fields=["image", "caption"], order_by="idx", ignore_permissions=True)
+            for a in after:
+                try:
+                    data["after_images"].append({
+                        "image": get_public_file_url(a.get('image')) if a.get('image') else None,
+                        "caption": a.get('caption') or ""
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Industries
-        for i in doc.industries:
-            data["industries"].append({
-                "name1": i.name1,
-                "image": get_public_file_url(i.image)
-            })
+        try:
+            industries = frappe.get_all("Finest Coating Industry", filters={"parent": "Finest Coating"}, fields=["name1", "image"], order_by="idx", ignore_permissions=True)
+            for i in industries:
+                try:
+                    data["industries"].append({
+                        "name1": i.get('name1'),
+                        "image": get_public_file_url(i.get('image')) if i.get('image') else None
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Testimonials
-        for t in doc.testimonials:
-            data["testimonials"].append({
-                "name1": t.name1,
-                "location": t.location,
-                "rating": t.rating,
-                "avatar": get_public_file_url(t.avatar),
-                "content": t.content
-            })
+        try:
+            testimonials = frappe.get_all("Finest Coating Testimonial", filters={"parent": "Finest Coating"}, fields=["name1", "location", "rating", "avatar", "content"], order_by="idx", ignore_permissions=True)
+            for t in testimonials:
+                try:
+                    data["testimonials"].append({
+                        "name1": t.get('name1'),
+                        "location": t.get('location'),
+                        "rating": t.get('rating'),
+                        "avatar": get_public_file_url(t.get('avatar')) if t.get('avatar') else None,
+                        "content": t.get('content')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # FAQs
-        for f in doc.faqs:
-            data["faqs"].append({
-                "question": f.question,
-                "answer": f.answer
-            })
+        try:
+            faqs = frappe.get_all("Finest Coating FAQ", filters={"parent": "Finest Coating"}, fields=["question", "answer"], order_by="idx", ignore_permissions=True)
+            for f in faqs:
+                try:
+                    data["faqs"].append({
+                        "question": f.get('question'),
+                        "answer": f.get('answer')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Warranty Cards
-        for w in doc.warranty_cards:
-            data["warranty_cards"].append({
-                "icon": w.icon,
-                "title": w.title,
-                "description": w.description,
-                "items": w.items
-            })
+        try:
+            wcards = frappe.get_all("Finest Coating Warranty Card", filters={"parent": "Finest Coating"}, fields=["icon", "title", "description", "items"], order_by="idx", ignore_permissions=True)
+            for w in wcards:
+                try:
+                    data["warranty_cards"].append({
+                        "icon": w.get('icon'),
+                        "title": w.get('title'),
+                        "description": w.get('description'),
+                        "items": w.get('items')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Warranty Images
-        for wi in doc.warranty_images:
-            data["warranty_images"].append({
-                "image": get_public_file_url(wi.image),
-                "badge_text": wi.badge_text
-            })
+        try:
+            wimgs = frappe.get_all("Finest Coating Warranty Image", filters={"parent": "Finest Coating"}, fields=["image", "badge_text"], order_by="idx", ignore_permissions=True)
+            for wi in wimgs:
+                try:
+                    data["warranty_images"].append({
+                        "image": get_public_file_url(wi.get('image')) if wi.get('image') else None,
+                        "badge_text": wi.get('badge_text')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         # Care Tips
-        for ct in doc.care_tips:
-            data["care_tips"].append({
-                "icon": ct.icon,
-                "title": ct.title,
-                "description": ct.description
-            })
+        try:
+            ctips = frappe.get_all("Finest Coating Care Tip", filters={"parent": "Finest Coating"}, fields=["icon", "title", "description"], order_by="idx", ignore_permissions=True)
+            for ct in ctips:
+                try:
+                    data["care_tips"].append({
+                        "icon": ct.get('icon'),
+                        "title": ct.get('title'),
+                        "description": ct.get('description')
+                    })
+                except Exception: continue
+        except Exception: pass
 
         return {"success": True, "data": data}
 
     except Exception as e:
-        frappe.log_error(f"get_website_settings Error: {str(e)}")
+        import traceback
+        frappe.log_error(title="get_website_settings Error", message=traceback.format_exc())
         return {"success": False, "error": str(e)}
 
 
@@ -577,11 +560,17 @@ def create_lead(lead_name=None, email=None, phone=None, service_type=None, messa
         last_name = name_parts[1] if len(name_parts) > 1 else ""
 
         # Ensure "Website" Lead Source exists
-        if not frappe.db.exists("Lead Source", "Website"):
-            ls = frappe.new_doc("Lead Source")
-            ls.source_name = "Website"
-            ls.insert(ignore_permissions=True)
+        lead_source = "Website"
+        if not frappe.db.exists("Lead Source", lead_source):
+            try:
+                ls = frappe.new_doc("Lead Source")
+                ls.source_name = lead_source
+                ls.insert(ignore_permissions=True)
+                frappe.db.commit()
+            except Exception as e:
+                frappe.log_error(f"Error creating Lead Source: {str(e)}")
 
+        # Create Lead
         lead = frappe.new_doc("Lead")
         lead.first_name = first_name
         lead.last_name = last_name
@@ -589,28 +578,91 @@ def create_lead(lead_name=None, email=None, phone=None, service_type=None, messa
         lead.email_id = email
         lead.phone = phone
         lead.mobile_no = phone
-        lead.source = "Website"
+        lead.whatsapp_no = phone
+        lead.source = lead_source
         lead.status = "Lead"
+        lead.job_title = service_type # Put service type here for quick visibility
 
         # Store service type and message in notes
         note_text = ""
         if service_type:
-            note_text += f"<b>Service Required:</b> {service_type}<br>"
+            note_text += f"Service Required: {service_type}\n"
         if message:
-            note_text += f"<b>Message:</b> {message}"
+            note_text += f"Message: {message}"
 
         if note_text:
+            # Traditional note child table
             lead.append("notes", {
-                "note": note_text,
+                "note": note_text.replace("\n", "<br>"),
                 "added_by": "Administrator",
                 "added_on": frappe.utils.now()
             })
 
         lead.insert(ignore_permissions=True)
+        
+        # Add a comment (Visible in Timeline)
+        if note_text:
+            lead.add_comment("Comment", text=note_text)
+            
         frappe.db.commit()
 
         return {"success": True, "lead": lead.name}
 
     except Exception as e:
         frappe.log_error(f"create_lead Error: {str(e)}")
+        # Don't throw for guest to avoid 500 on frontend if possible, 
+        # but returning success: False allows frontend to know
+        return {"success": False, "error": str(e)}
+
+@frappe.whitelist(allow_guest=True)
+def get_services_detail(name):
+    """
+    Fetch a single Services by name.
+    """
+    try:
+        if not frappe.db.exists("Services", name):
+            return {"success": False, "error": "Not Found"}
+            
+        doc = frappe.get_doc("Services", name)
+
+        data = {
+            "name": doc.name,
+            "title": doc.title,
+            "description": doc.description,
+            "full_description": doc.full_description,
+            "hero_tagline": doc.hero_tagline,
+            "hero_badge_text": doc.hero_badge_text,
+            "hero_badge_label": doc.hero_badge_label,
+            "main_image": get_public_file_url(doc.main_image),
+            "stats": [],
+            "coating_items": [],
+            "process_steps": []
+        }
+
+        for s in doc.stats:
+            data["stats"].append({
+                "value": s.value,
+                "label": s.label
+            })
+
+        for i in doc.coating_items:
+            data["coating_items"].append({
+                "item_name": i.item_name,
+                "item_description": i.item_description,
+                "item_image": get_public_file_url(i.item_image)
+            })
+
+        for p in sorted(doc.process_steps, key=lambda x: x.step_number or 0):
+            data["process_steps"].append({
+                "step_number": p.step_number,
+                "title": p.title,
+                "description": p.description,
+                "image": get_public_file_url(p.image)
+            })
+
+        return {"success": True, "data": data}
+
+    except Exception as e:
+        import traceback
+        frappe.log_error(title="get_services_detail Error", message=traceback.format_exc())
         return {"success": False, "error": str(e)}
